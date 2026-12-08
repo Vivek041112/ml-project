@@ -115,7 +115,7 @@ def train_dashboard_models(df: pd.DataFrame) -> dict:
     clf_models = {
         "Logistic Regression": Pipeline([("scaler", StandardScaler()), ("clf", LogisticRegression(max_iter=1000, random_state=RANDOM_STATE))]),
         "Decision Tree": DecisionTreeClassifier(random_state=RANDOM_STATE),
-        "Random Forest": RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE, n_jobs=-1),
+        "Random Forest": RandomForestClassifier(n_estimators=200, random_state=RANDOM_STATE, n_jobs=1),
         "KNN (k=7)": Pipeline([("scaler", StandardScaler()), ("clf", KNeighborsClassifier(n_neighbors=7))]),
         "Naive Bayes": Pipeline([("scaler", StandardScaler()), ("clf", GaussianNB())]),
         "LR Balanced + Tuned (C=0.1)": Pipeline([
@@ -123,7 +123,7 @@ def train_dashboard_models(df: pd.DataFrame) -> dict:
             ("clf", LogisticRegression(C=0.1, class_weight="balanced", max_iter=1000, random_state=RANDOM_STATE)),
         ]),
         "RF Balanced + Tuned (d=10, leaf=10)": RandomForestClassifier(
-            n_estimators=300, max_depth=10, min_samples_leaf=10, class_weight="balanced", random_state=RANDOM_STATE, n_jobs=-1
+            n_estimators=300, max_depth=10, min_samples_leaf=10, class_weight="balanced", random_state=RANDOM_STATE, n_jobs=1
         ),
     }
 
@@ -152,7 +152,7 @@ def train_dashboard_models(df: pd.DataFrame) -> dict:
         min_samples_leaf=10,
         class_weight="balanced",
         random_state=RANDOM_STATE,
-        n_jobs=-1,
+        n_jobs=1,
     )
     threshold_calibrator.fit(X_cal_tr, y_cal_tr)
     calibration_prob = threshold_calibrator.predict_proba(X_cal_val)[:, 1]
@@ -179,10 +179,10 @@ def train_dashboard_models(df: pd.DataFrame) -> dict:
     reg_models = {
         "Linear Regression": Pipeline([("scaler", StandardScaler()), ("reg", LinearRegression())]),
         "Decision Tree Regressor": DecisionTreeRegressor(random_state=RANDOM_STATE),
-        "Random Forest Regressor": RandomForestRegressor(n_estimators=200, random_state=RANDOM_STATE, n_jobs=-1),
+        "Random Forest Regressor": RandomForestRegressor(n_estimators=200, random_state=RANDOM_STATE, n_jobs=1),
         "KNN Regressor (k=7)": Pipeline([("scaler", StandardScaler()), ("reg", KNeighborsRegressor(n_neighbors=7))]),
         "RF Regressor Tuned (d=12, n=250)": RandomForestRegressor(
-            n_estimators=250, max_depth=12, min_samples_leaf=1, random_state=RANDOM_STATE, n_jobs=-1
+            n_estimators=250, max_depth=12, min_samples_leaf=1, random_state=RANDOM_STATE, n_jobs=1
         ),
     }
 
@@ -202,8 +202,8 @@ def train_dashboard_models(df: pd.DataFrame) -> dict:
     prod_reg = reg_models["RF Regressor Tuned (d=12, n=250)"]
 
     # Permutation importance on test sets
-    perm_clf = permutation_importance(prod_clf, X_clf_te, y_clf_te, scoring="roc_auc", n_repeats=5, random_state=RANDOM_STATE, n_jobs=-1)
-    perm_reg = permutation_importance(prod_reg, X_reg_te, y_reg_te, scoring="r2", n_repeats=3, random_state=RANDOM_STATE, n_jobs=-1)
+    perm_clf = permutation_importance(prod_clf, X_clf_te, y_clf_te, scoring="roc_auc", n_repeats=5, random_state=RANDOM_STATE, n_jobs=1)
+    perm_reg = permutation_importance(prod_reg, X_reg_te, y_reg_te, scoring="r2", n_repeats=3, random_state=RANDOM_STATE, n_jobs=1)
 
     clf_imp_df = pd.DataFrame({"Feature": feature_cols, "Importance": perm_clf.importances_mean}).sort_values("Importance", ascending=False).head(12)
     reg_imp_df = pd.DataFrame({"Feature": feature_cols, "Importance": perm_reg.importances_mean}).sort_values("Importance", ascending=False).head(10)
